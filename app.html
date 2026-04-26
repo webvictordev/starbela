@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salão Star Bela – Agendamento Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose:   #c9707a;
+    --rose-l: #f5e8ea;
+    --rose-d: #9a4f57;
+    --gold:   #b8966a;
+    --gold-l: #f8f2ea;
+    --cream:  #fdfaf6;
+    --ink:    #2c1f20;
+    --muted:  #8a7070;
+    --border: #e8d9d1;
+    --white:  #ffffff;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(44,31,32,.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    position: relative;
+  }
+  .logo-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .logo-star { font-size: 22px; color: var(--gold); }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 300;
+    letter-spacing: .12em;
+    color: var(--ink);
+  }
+  h1 span { color: var(--rose); font-weight: 600; }
+  .tagline {
+    font-size: .85rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: .35rem;
+  }
+  .divider {
+    width: 56px; height: 1px;
+    background: var(--gold);
+    margin: 1.2rem auto 0;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: .5rem 1rem 2rem;
+  }
+  .step-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    max-width: 90px;
+    position: relative;
+  }
+  .step-dot:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: calc(50% + 14px);
+    width: calc(100% - 28px);
+    height: 1px;
+    background: var(--border);
+    transition: background .4s;
+  }
+  .step-dot.done:not(:last-child)::after { background: var(--rose); }
+  .dot-circle {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+    color: var(--muted);
+    transition: all .3s;
+    position: relative; z-index: 1;
+  }
+  .step-dot.active .dot-circle {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+  }
+  .step-dot.done .dot-circle {
+    background: var(--rose-d);
+    border-color: var(--rose-d);
+    color: #fff;
+  }
+  .dot-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 5px;
+    letter-spacing: .05em;
+    text-align: center;
+  }
+  .step-dot.active .dot-label { color: var(--rose); font-weight: 500; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    max-width: 680px;
+    margin: 0 auto;
+    width: calc(100% - 2rem);
+    padding: 2rem 2rem 2.5rem;
+    animation: fadeIn .35s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.55rem;
+    font-weight: 400;
+    margin-bottom: .3rem;
+    color: var(--ink);
+  }
+  .card-sub {
+    font-size: .82rem;
+    color: var(--muted);
+    letter-spacing: .05em;
+    margin-bottom: 1.8rem;
+  }
+
+  /* ── STEP 1: SERVICES ── */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 12px;
+  }
+  .service-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem .9rem;
+    cursor: pointer;
+    transition: all .22s;
+    text-align: center;
+    background: var(--white);
+    user-select: none;
+  }
+  .service-card:hover {
+    border-color: var(--rose);
+    background: var(--rose-l);
+  }
+  .service-card.selected {
+    border-color: var(--rose-d);
+    background: var(--rose-l);
+    box-shadow: 0 0 0 3px rgba(201,112,122,.15);
+  }
+  .service-icon { font-size: 1.8rem; margin-bottom: .5rem; display: block; }
+  .service-name {
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: var(--ink);
+  }
+  .service-price {
+    font-size: .75rem;
+    color: var(--gold);
+    margin-top: .15rem;
+  }
+  .service-duration {
+    font-size: .7rem;
+    color: var(--muted);
+  }
+
+  /* ── STEP 2: DATES ── */
+  .dates-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .dates-scroll::-webkit-scrollbar { display: none; }
+  .date-pill {
+    flex: 0 0 68px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: .65rem .5rem;
+    cursor: pointer;
+    text-align: center;
+    background: var(--white);
+    transition: all .2s;
+    user-select: none;
+  }
+  .date-pill:hover { border-color: var(--rose); background: var(--rose-l); }
+  .date-pill.selected {
+    border-color: var(--rose-d);
+    background: var(--rose-l);
+    box-shadow: 0 0 0 3px rgba(201,112,122,.15);
+  }
+  .date-pill.unavailable { opacity: .35; cursor: not-allowed; pointer-events: none; }
+  .date-day { font-size: .67rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .date-num { font-size: 1.3rem; font-weight: 500; font-family: 'Cormorant Garamond',serif; color: var(--ink); }
+  .date-month { font-size: .67rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .date-pill.selected .date-day,
+  .date-pill.selected .date-month { color: var(--rose-d); }
+  .date-pill.selected .date-num { color: var(--rose-d); }
+
+  /* ── STEP 2: TIMES ── */
+  .times-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 10px;
+    margin-top: 1.6rem;
+  }
+  .time-pill {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: .55rem .4rem;
+    cursor: pointer;
+    text-align: center;
+    font-size: .82rem;
+    font-weight: 500;
+    transition: all .2s;
+    background: var(--white);
+    user-select: none;
+  }
+  .time-pill:hover { border-color: var(--rose); background: var(--rose-l); color: var(--rose-d); }
+  .time-pill.selected {
+    background: var(--rose);
+    border-color: var(--rose-d);
+    color: #fff;
+  }
+  .time-pill.busy {
+    opacity: .35; cursor: not-allowed; text-decoration: line-through;
+  }
+  .times-label {
+    font-size: .78rem;
+    color: var(--muted);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: .6rem;
+  }
+
+  /* ── STEP 3: FORM ── */
+  .form-group { margin-bottom: 1.2rem; }
+  label {
+    display: block;
+    font-size: .75rem;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .4rem;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: .72rem .9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Jost', sans-serif;
+    font-size: .92rem;
+    color: var(--ink);
+    background: var(--white);
+    transition: border-color .2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--rose); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .summary-box {
+    background: var(--rose-l);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.6rem;
+    font-size: .85rem;
+  }
+  .summary-box strong { color: var(--rose-d); font-weight: 500; }
+  .summary-row { display: flex; justify-content: space-between; padding: .25rem 0; }
+  .summary-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+
+  /* ── STEP 4: CONFIRM ── */
+  .confirm-wrap {
+    text-align: center;
+    padding: 1rem 0 .5rem;
+  }
+  .confirm-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--rose-l);
+    border: 2px solid var(--rose);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.4rem;
+    font-size: 2rem;
+    animation: pop .5s cubic-bezier(.25,1.5,.5,1);
+  }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  .confirm-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 300;
+  }
+  .confirm-sub { font-size: .85rem; color: var(--muted); margin-top: .4rem; margin-bottom: 1.8rem; }
+  .confirm-card {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.4rem;
+    text-align: left;
+    margin-bottom: 1.6rem;
+  }
+  .confirm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .5rem 0;
+    font-size: .88rem;
+  }
+  .confirm-row:not(:last-child) { border-bottom: 1px dashed var(--border); }
+  .confirm-row .label { color: var(--muted); font-size: .8rem; letter-spacing: .05em; }
+  .confirm-row .value { font-weight: 500; color: var(--ink); }
+  .confirm-total {
+    background: var(--rose);
+    color: #fff;
+    border-radius: 8px;
+    padding: .8rem 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .9rem;
+    margin-bottom: 1.4rem;
+  }
+  .confirm-total .price { font-size: 1.4rem; font-family: 'Cormorant Garamond', serif; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: .82rem 2rem;
+    border-radius: 8px;
+    font-family: 'Jost', sans-serif;
+    font-size: .88rem;
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: all .22s;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--rose);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--rose-d); }
+  .btn-primary:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+  .btn-outline {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--muted); color: var(--ink); }
+  .btn-full { width: 100%; }
+  .btn-ghost {
+    background: transparent; color: var(--rose);
+    border: 1.5px solid var(--rose);
+  }
+  .btn-ghost:hover { background: var(--rose-l); }
+  .actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+  .actions .btn-outline { flex: 0 0 auto; }
+  .actions .btn-primary { flex: 1; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    font-size: .75rem;
+    color: var(--muted);
+    letter-spacing: .07em;
+    margin-top: auto;
+  }
+  footer a { color: var(--rose); text-decoration: none; }
+
+  /* ── ERROR ── */
+  .err { font-size: .75rem; color: var(--rose-d); margin-top: .3rem; }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.5rem 1.2rem 2rem; }
+    .form-row { grid-template-columns: 1fr; }
+    header { padding: 2rem 1rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-line">
+    <span class="logo-star">✦</span>
+    <h1>STAR <span>BELA</span></h1>
+    <span class="logo-star">✦</span>
+  </div>
+  <p class="tagline">Salão de Beleza · Agendamento Online</p>
+  <div class="divider"></div>
+</header>
+
+<div class="progress-wrap" id="progress">
+  <div class="step-dot active" data-step="1">
+    <div class="dot-circle">1</div>
+    <div class="dot-label">Serviço</div>
+  </div>
+  <div class="step-dot" data-step="2">
+    <div class="dot-circle">2</div>
+    <div class="dot-label">Horário</div>
+  </div>
+  <div class="step-dot" data-step="3">
+    <div class="dot-circle">3</div>
+    <div class="dot-label">Dados</div>
+  </div>
+  <div class="step-dot" data-step="4">
+    <div class="dot-circle">4</div>
+    <div class="dot-label">Confirmado</div>
+  </div>
+</div>
+
+<main id="app" style="padding-bottom:3rem;"></main>
+
+<footer>
+  Salão Star Bela &nbsp;·&nbsp; Demo desenvolvido com ♡ para Thalua Said<br>
+  <a href="#">Ver política de cancelamento</a>
+</footer>
+
+<script>
+/* ── DATA ── */
+const SERVICES = [
+  { id:'corte',    icon:'✂️', name:'Corte de Cabelo', price:60,  duration:'45 min' },
+  { id:'color',    icon:'🎨', name:'Coloração',       price:160, duration:'2h30' },
+  { id:'hidrat',   icon:'💧', name:'Hidratação',      price:90,  duration:'1h' },
+  { id:'escova',   icon:'💇', name:'Escova',          price:55,  duration:'45 min' },
+  { id:'manicure', icon:'💅', name:'Manicure',        price:35,  duration:'45 min' },
+  { id:'sobrancelha', icon:'✨', name:'Sobrancelha', price:30,  duration:'20 min' },
+  { id:'maquiagem', icon:'💄', name:'Maquiagem',     price:120, duration:'1h' },
+  { id:'depilacao', icon:'🌿', name:'Depilação',     price:80,  duration:'1h' },
+];
+
+const DAYS_PT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MONTHS_PT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+const SLOTS_MANHA  = ['08:00','09:00','10:00','11:00'];
+const SLOTS_TARDE  = ['13:00','14:00','15:00','16:00','17:00'];
+const BUSY_SLOTS   = ['09:00','14:00','15:00']; // simulação
+
+/* ── STATE ── */
+const state = {
+  step: 1,
+  service: null,
+  date: null,
+  time: null,
+  name: '', phone: '', email: '', obs: ''
+};
+
+/* ── HELPERS ── */
+function fmtDate(d) {
+  return `${DAYS_PT[d.getDay()]}, ${d.getDate()} de ${MONTHS_PT[d.getMonth()]}`;
+}
+
+function getDates() {
+  const dates = [];
+  const today = new Date();
+  for (let i = 1; i <= 10; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    if (d.getDay() !== 0) dates.push(d); // sem domingo
+  }
+  return dates;
+}
+
+/* ── RENDER ── */
+function updateProgress() {
+  document.querySelectorAll('.step-dot').forEach(dot => {
+    const n = +dot.dataset.step;
+    dot.classList.remove('active','done');
+    if (n === state.step) dot.classList.add('active');
+    if (n < state.step) dot.classList.add('done');
+    if (n < state.step) dot.querySelector('.dot-circle').textContent = '✓';
+    else dot.querySelector('.dot-circle').textContent = n;
+  });
+}
+
+function render() {
+  updateProgress();
+  const app = document.getElementById('app');
+  if (state.step === 1) app.innerHTML = renderStep1();
+  if (state.step === 2) app.innerHTML = renderStep2();
+  if (state.step === 3) app.innerHTML = renderStep3();
+  if (state.step === 4) app.innerHTML = renderStep4();
+  bindEvents();
+}
+
+/* STEP 1 */
+function renderStep1() {
+  const cards = SERVICES.map(s => `
+    <div class="service-card ${state.service?.id===s.id?'selected':''}" data-service="${s.id}">
+      <span class="service-icon">${s.icon}</span>
+      <div class="service-name">${s.name}</div>
+      <div class="service-price">R$ ${s.price}</div>
+      <div class="service-duration">${s.duration}</div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="card">
+      <div class="card-title">Escolha o serviço</div>
+      <div class="card-sub">Selecione um serviço para continuar</div>
+      <div class="services-grid">${cards}</div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-next1" ${!state.service?'disabled':''}>
+          Continuar →
+        </button>
+      </div>
+    </div>`;
+}
+
+/* STEP 2 */
+function renderStep2() {
+  const dates = getDates();
+  const datePills = dates.map(d => {
+    const sel = state.date && d.toDateString()===state.date.toDateString() ? 'selected' : '';
+    return `
+      <div class="date-pill ${sel}" data-date="${d.toISOString()}">
+        <div class="date-day">${DAYS_PT[d.getDay()]}</div>
+        <div class="date-num">${d.getDate()}</div>
+        <div class="date-month">${MONTHS_PT[d.getMonth()]}</div>
+      </div>`;
+  }).join('');
+
+  const manha = SLOTS_MANHA.map(t => {
+    const busy = BUSY_SLOTS.includes(t);
+    const sel  = state.time===t ? 'selected':'';
+    return `<div class="time-pill ${sel} ${busy?'busy':''}" data-time="${t}">${t}</div>`;
+  }).join('');
+
+  const tarde = SLOTS_TARDE.map(t => {
+    const busy = BUSY_SLOTS.includes(t);
+    const sel  = state.time===t ? 'selected':'';
+    return `<div class="time-pill ${sel} ${busy?'busy':''}" data-time="${t}">${t}</div>`;
+  }).join('');
+
+  const timesHtml = state.date ? `
+    <div style="margin-top:1.6rem;">
+      <div class="times-label">Manhã</div>
+      <div class="times-grid">${manha}</div>
+      <div class="times-label" style="margin-top:1.2rem;">Tarde</div>
+      <div class="times-grid">${tarde}</div>
+      <p style="font-size:.72rem;color:var(--muted);margin-top:.8rem;">
+        ✕ Horários riscados estão ocupados
+      </p>
+    </div>` : `<p style="font-size:.84rem;color:var(--muted);margin-top:1.4rem;">Selecione uma data para ver os horários disponíveis.</p>`;
+
+  return `
+    <div class="card">
+      <div class="card-title">Data &amp; Horário</div>
+      <div class="card-sub">Escolha quando você quer ser atendida</div>
+      <div class="dates-scroll">${datePills}</div>
+      ${timesHtml}
+      <div class="actions">
+        <button class="btn btn-outline" id="btn-back2">← Voltar</button>
+        <button class="btn btn-primary" id="btn-next2" ${!state.date||!state.time?'disabled':''}>
+          Continuar →
+        </button>
+      </div>
+    </div>`;
+}
+
+/* STEP 3 */
+function renderStep3() {
+  const svc = SERVICES.find(s=>s.id===state.service.id);
+  return `
+    <div class="card">
+      <div class="card-title">Seus Dados</div>
+      <div class="card-sub">Preencha para confirmar o agendamento</div>
+
+      <div class="summary-box">
+        <div class="summary-row"><span>Serviço</span><strong>${svc.name}</strong></div>
+        <div class="summary-row"><span>Data</span><strong>${fmtDate(state.date)}</strong></div>
+        <div class="summary-row"><span>Horário</span><strong>${state.time}</strong></div>
+        <div class="summary-row"><span>Duração</span><strong>${svc.duration}</strong></div>
+      </div>
+
+      <div class="form-group">
+        <label>Nome completo *</label>
+        <input type="text" id="f-name" value="${state.name}" placeholder="Ex: Maria Silva" maxlength="60">
+        <div class="err" id="err-name"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Telefone / WhatsApp *</label>
+          <input type="tel" id="f-phone" value="${state.phone}" placeholder="(11) 99999-9999">
+          <div class="err" id="err-phone"></div>
+        </div>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" id="f-email" value="${state.email}" placeholder="seu@email.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Observações (opcional)</label>
+        <textarea id="f-obs" placeholder="Ex: alergia a amônia, cabelo virgem...">${state.obs}</textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-outline" id="btn-back3">← Voltar</button>
+        <button class="btn btn-primary" id="btn-submit">Confirmar Agendamento ✓</button>
+      </div>
+    </div>`;
+}
+
+/* STEP 4 */
+function renderStep4() {
+  const svc = SERVICES.find(s=>s.id===state.service.id);
+  return `
+    <div class="card">
+      <div class="confirm-wrap">
+        <div class="confirm-icon">✓</div>
+        <div class="confirm-name">Agendado!</div>
+        <div class="confirm-sub">Seu horário foi reservado com sucesso, ${state.name.split(' ')[0]} 🌸</div>
+
+        <div class="confirm-card">
+          <div class="confirm-row">
+            <span class="label">Serviço</span>
+            <span class="value">${svc.name}</span>
+          </div>
+          <div class="confirm-row">
+            <span class="label">Data</span>
+            <span class="value">${fmtDate(state.date)}</span>
+          </div>
+          <div class="confirm-row">
+            <span class="label">Horário</span>
+            <span class="value">${state.time} · ${svc.duration}</span>
+          </div>
+          <div class="confirm-row">
+            <span class="label">Nome</span>
+            <span class="value">${state.name}</span>
+          </div>
+          <div class="confirm-row">
+            <span class="label">Contato</span>
+            <span class="value">${state.phone}</span>
+          </div>
+          ${state.obs ? `<div class="confirm-row"><span class="label">Obs</span><span class="value">${state.obs}</span></div>` : ''}
+        </div>
+
+        <div class="confirm-total">
+          <span>Valor estimado</span>
+          <span class="price">R$ ${svc.price}</span>
+        </div>
+
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:1.4rem;">
+          Você receberá uma confirmação via WhatsApp no número informado.
+          Em caso de cancelamento, avise com 24h de antecedência.
+        </p>
+
+        <button class="btn btn-ghost btn-full" id="btn-new">+ Fazer Novo Agendamento</button>
+      </div>
+    </div>`;
+}
+
+/* ── EVENTS ── */
+function bindEvents() {
+  /* Step 1 */
+  document.querySelectorAll('.service-card').forEach(el => {
+    el.addEventListener('click', () => {
+      const svc = SERVICES.find(s => s.id === el.dataset.service);
+      state.service = svc;
+      render();
+    });
+  });
+
+  q('btn-next1')?.addEventListener('click', () => { state.step=2; render(); });
+
+  /* Step 2 */
+  document.querySelectorAll('.date-pill').forEach(el => {
+    el.addEventListener('click', () => {
+      state.date = new Date(el.dataset.date);
+      state.time = null;
+      render();
+    });
+  });
+  document.querySelectorAll('.time-pill:not(.busy)').forEach(el => {
+    el.addEventListener('click', () => { state.time = el.dataset.time; render(); });
+  });
+  q('btn-back2')?.addEventListener('click', () => { state.step=1; render(); });
+  q('btn-next2')?.addEventListener('click', () => { state.step=3; render(); });
+
+  /* Step 3 */
+  q('btn-back3')?.addEventListener('click', () => { state.step=2; render(); });
+  q('btn-submit')?.addEventListener('click', () => {
+    state.name  = q('f-name')?.value.trim()  || '';
+    state.phone = q('f-phone')?.value.trim() || '';
+    state.email = q('f-email')?.value.trim() || '';
+    state.obs   = q('f-obs')?.value.trim()   || '';
+
+    let valid = true;
+    if (!state.name) { q('err-name').textContent  = 'Informe seu nome'; valid=false; }
+    else q('err-name').textContent = '';
+    if (!state.phone) { q('err-phone').textContent = 'Informe seu telefone'; valid=false; }
+    else q('err-phone').textContent = '';
+
+    if (valid) { state.step=4; render(); }
+  });
+
+  /* Step 4 */
+  q('btn-new')?.addEventListener('click', () => {
+    Object.assign(state, { step:1, service:null, date:null, time:null, name:'', phone:'', email:'', obs:'' });
+    render();
+  });
+}
+
+function q(id) { return document.getElementById(id); }
+
+/* ── INIT ── */
+render();
+</script>
+</body>
+</html>
